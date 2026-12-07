@@ -7,6 +7,7 @@ RideWaitZ is an Apple Watch app that provides real-time wait times for rides at 
 - Disney's Animal Kingdom
 - Disney's Holywood Studios
 - Epcot
+- SeaWorld Orlando
 
 ## Features
 

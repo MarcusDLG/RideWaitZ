@@ -33,7 +33,7 @@ class ParkDetailViewModel: ObservableObject {
             DispatchQueue.main.async {
                 switch result {
                 case .success(let response):
-                    self.parkHours = response.schedule.first(where: { $0.type == "OPERATING" })
+                    self.parkHours = response.operatingHours()
                 case .failure(let error):
                     self.errorMessage = error.localizedDescription
                 }

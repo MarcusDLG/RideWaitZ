@@ -32,6 +32,9 @@ struct ContentView: View {
                 NavigationLink(destination: ParkDetailView(parkId: "47f90d2c-e191-4239-a466-5892ef59a88b", parkName: "Epcot")) {
                     ParkRow(name: "Epcot", imageName: "Epcot")
                 }
+                NavigationLink(destination: ParkDetailView(parkId: "27d64dee-d85e-48dc-ad6d-8077445cd946", parkName: "SeaWorld Orlando")) {
+                    ParkRow(name: "SeaWorld Orlando")
+                }
                 Text(appVersionText)
                     .font(.caption2)
                     .foregroundStyle(.secondary)
@@ -47,14 +50,25 @@ struct ContentView: View {
     
     struct ParkRow: View {
         let name: String
-        let imageName: String
+        var imageName: String? = nil
         
         var body: some View {
             HStack {
-                Image(imageName)
-                    .resizable()
-                    .frame(width: 50, height: 50) // Adjust the size as needed
-                    .clipShape(Circle()) // Optional: makes the image circular
+                Group {
+                    if let imageName {
+                        Image(imageName)
+                            .resizable()
+                    } else {
+                        Image(systemName: "water.waves")
+                            .font(.title2)
+                            .foregroundStyle(Color.accentColor)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .background(Color.accentColor.opacity(0.18))
+                    }
+                }
+                .frame(width: 50, height: 50)
+                .clipShape(Circle())
+                .accessibilityHidden(true)
                 Text(name)
             }
         }

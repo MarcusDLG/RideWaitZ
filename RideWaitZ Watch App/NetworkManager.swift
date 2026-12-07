@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 struct ParkResponse: Codable {
     let liveData: [Ride]
@@ -20,9 +23,9 @@ struct OperatingHour: Codable {
         let type: String?
 }
 
-struct ShowSchedule: Codable{
-    let endTime: String
-    let startTime: String
+struct ShowSchedule: Codable {
+    let endTime: String?
+    let startTime: String?
     let type: String
 }
 
@@ -36,6 +39,16 @@ struct Standby: Codable {
 
 struct ScheduleResponse: Codable {
     let schedule: [Schedule]
+
+    func operatingHours(on date: Date = Date()) -> Schedule? {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(identifier: "America/New_York")
+        formatter.dateFormat = "yyyy-MM-dd"
+        let parkDate = formatter.string(from: date)
+
+        return schedule.first { $0.date == parkDate && $0.type == "OPERATING" }
+    }
 }
 
 struct Schedule: Codable {

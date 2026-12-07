@@ -34,11 +34,23 @@ struct RideStatusHelper {
         }
     }
 
-    static func getNextShowtime(for show: Ride) -> String? {
-        let now = Date()
-        return show.showtimes?
-            .compactMap { ISO8601DateFormatter().date(from: $0.startTime) }
-            .first { $0 > now }
-            .map { DateFormatter.localizedString(from: $0, dateStyle: .none, timeStyle: .short) }
+    static func getNextShowtime(for show: Ride, now: Date = Date()) -> String? {
+        let formatter = ISO8601DateFormatter()
+        let fractionalFormatter = ISO8601DateFormatter()
+        fractionalFormatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+
+        let nextShowtime = show.showtimes?
+            .compactMap(\.startTime)
+            .compactMap { formatter.date(from: $0) ?? fractionalFormatter.date(from: $0) }
+            .filter { $0 > now }
+            .min()
+
+        guard let nextShowtime else { return nil }
+
+        // Every supported park is in the Orlando area.
+        let displayFormatter = DateFormatter()
+        displayFormatter.timeZone = TimeZone(identifier: "America/New_York")
+        displayFormatter.timeStyle = .short
+        return displayFormatter.string(from: nextShowtime)
     }
 }
