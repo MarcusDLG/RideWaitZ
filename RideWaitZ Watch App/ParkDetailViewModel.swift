@@ -1,48 +1,111 @@
+import Combine
 import Foundation
 
-class ParkDetailViewModel: ObservableObject {
-    @Published var rides: [Ride] = []
-    @Published var parkHours: Schedule?
-    @Published var isLoading = true
-    @Published var errorMessage: String?
+protocol ParkDataFetching {
+    func fetchParkDetails(for parkId: String, completion: @escaping (Result<ParkResponse, Error>) -> Void)
+    func fetchParkSchedule(for parkId: String, completion: @escaping (Result<ScheduleResponse, Error>) -> Void)
+}
 
-    private let api = ThemeParksAPI.shared
+extension ThemeParksAPI: ParkDataFetching {}
+
+@MainActor
+final class ParkDetailViewModel: ObservableObject {
+    @Published private var rides: [Ride]?
+    @Published private(set) var parkHours: Schedule?
+    @Published private var liveError: Error?
+    @Published private var scheduleError: Error?
+
+    private let api: ParkDataFetching
+    private var currentParkId: String?
+    private var parkGeneration = UUID()
+    private var liveRequestInFlight = false
+    private var scheduleRequestInFlight = false
+
+    init(api: ParkDataFetching = ThemeParksAPI.shared) {
+        self.api = api
+    }
+
+    var hasLoadedLiveData: Bool {
+        rides != nil
+    }
+
+    var liveLoadFailed: Bool {
+        liveError != nil
+    }
+
+    var scheduleLoadFailed: Bool {
+        scheduleError != nil
+    }
 
     func loadParkData(parkId: String) {
-        isLoading = true
+        if currentParkId != parkId {
+            currentParkId = parkId
+            parkGeneration = UUID()
+            rides = nil
+            parkHours = nil
+            liveRequestInFlight = false
+            scheduleRequestInFlight = false
+        }
+
+        guard !liveRequestInFlight, !scheduleRequestInFlight else { return }
+
         fetchParkDetails(parkId: parkId)
         fetchParkSchedule(parkId: parkId)
     }
 
+    func retryParkData() {
+        guard let parkId = currentParkId else { return }
+
+        if liveLoadFailed {
+            fetchParkDetails(parkId: parkId)
+        }
+        if scheduleLoadFailed {
+            fetchParkSchedule(parkId: parkId)
+        }
+    }
+
     private func fetchParkDetails(parkId: String) {
-        api.fetchParkDetails(for: parkId) { result in
-            DispatchQueue.main.async {
+        liveRequestInFlight = true
+        liveError = nil
+        let generation = parkGeneration
+
+        api.fetchParkDetails(for: parkId) { [weak self] result in
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.parkGeneration == generation else { return }
+
+                self.liveRequestInFlight = false
                 switch result {
                 case .success(let response):
                     self.rides = response.liveData.filter { !self.isHalloweenHouse($0.id) }
                 case .failure(let error):
-                    self.errorMessage = error.localizedDescription
+                    self.liveError = error
                 }
-                self.isLoading = false
             }
         }
     }
 
     private func fetchParkSchedule(parkId: String) {
-        api.fetchParkSchedule(for: parkId) { result in
-            DispatchQueue.main.async {
+        scheduleRequestInFlight = true
+        scheduleError = nil
+        let generation = parkGeneration
+
+        api.fetchParkSchedule(for: parkId) { [weak self] result in
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.parkGeneration == generation else { return }
+
+                self.scheduleRequestInFlight = false
                 switch result {
                 case .success(let response):
                     self.parkHours = response.schedule.first(where: { $0.type == "OPERATING" })
                 case .failure(let error):
-                    self.errorMessage = error.localizedDescription
+                    self.scheduleError = error
                 }
             }
         }
     }
 
     var sortedRides: [Ride] {
-        rides.filter { $0.entityType == "ATTRACTION" }.sorted {
+        (rides ?? []).filter { $0.entityType == "ATTRACTION" }.sorted {
 //            let isNullAndOperating0 = $0.queue?.STANDBY?.waitTime == nil && $0.status == "OPERATING"
 //            let isNullAndOperating1 = $1.queue?.STANDBY?.waitTime == nil && $1.status == "OPERATING"
 //
@@ -57,7 +120,7 @@ class ParkDetailViewModel: ObservableObject {
     }
 
     var filteredShows: [Ride] {
-        rides.filter { $0.entityType == "SHOW" }
+        (rides ?? []).filter { $0.entityType == "SHOW" }
     }
 
     var withinParkHours: Bool {
