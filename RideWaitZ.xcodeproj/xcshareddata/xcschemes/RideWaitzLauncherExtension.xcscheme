@@ -86,7 +86,6 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "3F839F2C2D11BA7C00B46A91"
             BuildableName = "RideWaitzLauncherExtension.appex"
-            BlueprintName = "RideWaitzLauncherExtension"
             ReferencedContainer = "container:RideWaitZ.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
@@ -129,7 +128,6 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "3F839F2C2D11BA7C00B46A91"
             BuildableName = "RideWaitzLauncherExtension.appex"
-            BlueprintName = "RideWaitzLauncherExtension"
             ReferencedContainer = "container:RideWaitZ.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>

@@ -69,7 +69,6 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "3F893B3A2C1728560069219B"
             BuildableName = "RideWaitZ Watch App.app"
-            BlueprintName = "RideWaitZ Watch App"
             ReferencedContainer = "container:RideWaitZ.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
@@ -86,7 +85,6 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "3F893B3A2C1728560069219B"
             BuildableName = "RideWaitZ Watch App.app"
-            BlueprintName = "RideWaitZ Watch App"
             ReferencedContainer = "container:RideWaitZ.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
