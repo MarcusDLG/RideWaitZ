@@ -8,6 +8,9 @@ struct RideWaitzLauncher: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: Provider()) { entry in
             RideWaitzLauncherView(entry: entry)
+                .containerBackground(for: .widget) {
+                    Color.clear
+                }
         }
         .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryInline])
         .configurationDisplayName("RideWaitZ Launcher")
@@ -36,13 +39,21 @@ struct SimpleEntry: TimelineEntry {
 }
 
 struct RideWaitzLauncherView: View {
+    @Environment(\.widgetRenderingMode) private var widgetRenderingMode
     var entry: SimpleEntry
 
     var body: some View {
         ZStack {
-            Image("LauncherLogoColor")
-                .resizable()
-                .scaledToFit()
+            if widgetRenderingMode == .fullColor {
+                Image("LauncherLogoColor")
+                    .resizable()
+                    .scaledToFit()
+            } else {
+                Image("LauncherLogoTintable")
+                    .resizable()
+                    .scaledToFit()
+                    .widgetAccentable()
+            }
         }
     }
 }
